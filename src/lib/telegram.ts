@@ -111,24 +111,28 @@ export async function saveBotToken(tokenRaw: string): Promise<{ ok: boolean; use
   if (!/^\d{5,}:[\w-]{20,}$/.test(token)) {
     return { ok: false, error: "That doesn't look like a bot token. In @BotFather it arrives as 123456789:AA… — paste the whole thing." };
   }
-  // validate with a direct call (bypasses the cache)
+  let username: string;
   try {
     const res = await fetch(`https://api.telegram.org/bot${token}/getMe`, { signal: AbortSignal.timeout(15_000) });
     const data = (await res.json()) as { ok: boolean; result?: { username?: string }; description?: string };
     if (!data.ok || !data.result?.username) {
       return { ok: false, error: `Telegram rejected that token (${data.description ?? "unknown error"}). Double-check it in @BotFather → /mybots → API Token.` };
     }
-    const username = data.result.username;
-    await db.setting.upsert({ where: { key: "bot_token" }, create: { key: "bot_token", value: token }, update: { value: token } });
-    await db.setting.upsert({ where: { key: "bot_username" }, create: { key: "bot_username", value: username }, update: { value: username } });
-    st.cfg.token = token;
-    st.cfg.username = username;
-    st.cfg.loaded = true;
-    ensurePolling();
-    return { ok: true, username };
+    username = data.result.username;
   } catch (e) {
     return { ok: false, error: e instanceof Error ? `Couldn't reach Telegram: ${e.message}` : "Couldn't reach Telegram." };
   }
+  try {
+    await db.setting.upsert({ where: { key: "bot_token" }, create: { key: "bot_token", value: token }, update: { value: token } });
+    await db.setting.upsert({ where: { key: "bot_username" }, create: { key: "bot_username", value: username }, update: { value: username } });
+  } catch (e) {
+    return { ok: false, error: e instanceof Error ? `Database error: ${e.message}` : "Database error." };
+  }
+  st.cfg.token = token;
+  st.cfg.username = username;
+  st.cfg.loaded = true;
+  ensurePolling();
+  return { ok: true, username };
 }
 
 // ── low-level API call (never throws) ────────────────────────
