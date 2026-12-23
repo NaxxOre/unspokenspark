@@ -583,6 +583,7 @@ export function startTelegramPolling() {
 
 /** Start polling iff a token is available (boot + after setup). */
 export async function ensurePolling(): Promise<boolean> {
+  if (process.env.VERCEL) return false;
   if (st.pollStarted) return true;
   const ready = await botReady();
   if (!ready) return false;

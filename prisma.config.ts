@@ -16,7 +16,7 @@ export default defineConfig({
     // and env("DATABASE_URL") would throw there and kill the first build.
     // A local SQLite url is a harmless placeholder — `prisma db push` only
     // runs against a real Postgres url (see scripts/vercel-prebuild.mjs).
-    url: process.env.DATABASE_URL?.trim() || "file:./db/dev.db",
+    url: process.env.DIRECT_URL?.trim() || process.env.DATABASE_URL?.trim() || "file:./db/dev.db",
   },
 });
 
