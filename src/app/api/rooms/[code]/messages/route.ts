@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { accessRoom, refreshSpark } from "@/lib/room";
+import { accessRoom, clearTyping, refreshSpark } from "@/lib/room";
 import { botUserId } from "@/lib/botUser";
 import { botChatReply } from "@/lib/kittenBot";
 
@@ -103,6 +103,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ cod
     },
   });
   await db.room.update({ where: { id: room.id }, data: { lastActivityAt: new Date() } });
+  await clearTyping(room.id, user.id);
   await refreshSpark(room.id);
 
   // demo kitten: it texts back like a person, a beat later

@@ -27,6 +27,10 @@ export default function RoomClient({ code }: { code: string }) {
   // fresh me.id for closures — `state` there is captured at effect-mount
   const meIdRef = useRef<string | null>(null);
   meIdRef.current = state?.me.id ?? meIdRef.current;
+  const peerTypingRef = useRef(false);
+  useEffect(() => {
+    peerTypingRef.current = !!state?.peer.typing;
+  }, [state?.peer.typing]);
   // the music player folds between the full card and an inline bar in the
   // composer’s tool row — the card itself stays mounted so audio never stops
   const [musicOpen, setMusicOpen] = useState(true);
@@ -91,12 +95,19 @@ export default function RoomClient({ code }: { code: string }) {
       // never drop a bubble that's mid-flight: keep local optimistic messages
       // the server copy doesn't know about yet (poll can outrun the POST)
       const seen = new Set(data.messages.map((m) => m.id));
+      const seenOld = new Set(s.messages.map((m) => m.id));
+      const peerSent = data.messages.some(
+        (m) => !seenOld.has(m.id) && !!m.senderId && m.senderId !== meIdRef.current
+      );
+      const base = peerSent
+        ? { ...data, peer: { ...data.peer, typing: false, typingUntil: null } }
+        : data;
       const extras = s.messages.filter((m) => !seen.has(m.id));
-      if (extras.length === 0) return data;
-      const merged = [...data.messages, ...extras].sort(
+      if (extras.length === 0) return base;
+      const merged = [...base.messages, ...extras].sort(
         (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
       );
-      return { ...data, messages: merged };
+      return { ...base, messages: merged };
     });
     setView("ready");
     wasReady.current = true;
@@ -141,7 +152,7 @@ export default function RoomClient({ code }: { code: string }) {
       } catch {
         /* transient — the next tick retries */
       }
-      if (!stopped) timer = setTimeout(tick, visible ? 2500 : 10_000);
+      if (!stopped) timer = setTimeout(tick, visible ? (peerTypingRef.current ? 600 : 1800) : 10_000);
     };
     timer = setTimeout(tick, 1200);
     const onVisible = () => {
@@ -734,18 +745,45 @@ function ChatRoom({
 
   // typing ping — “I’m writing something” rides the same SSE bus. Throttled
   // so a full sentence costs at most one tiny POST every 2 seconds.
-  const lastTypingPing = useRef(0);
+  const typingUntilMs = state?.peer.typingUntil ? new Date(state.peer.typingUntil).getTime() : 0;
   useEffect(() => {
-    if (!draft.trim()) return;
+    if (!typingUntilMs || typingUntilMs <= Date.now()) return;
+    const t = setTimeout(() => {
+      setState((s) => (s ? { ...s, peer: { ...s.peer, typing: false, typingUntil: null } } : s));
+    }, typingUntilMs - Date.now() + 40);
+    return () => clearTimeout(t);
+  }, [typingUntilMs, setState]);
+
+  const lastTypingPing = useRef(0);
+  const typingSentRef = useRef(false);
+  useEffect(() => {
+    const active = !!draft.trim();
     const now = Date.now();
-    if (now - lastTypingPing.current < 2000) return;
-    lastTypingPing.current = now;
-    void fetch(`/api/rooms/${state.room.code}/typing`, { method: "POST" }).catch(() => {});
+    if (active) {
+      if (now - lastTypingPing.current < 900) return;
+      lastTypingPing.current = now;
+      typingSentRef.current = true;
+      void fetch(`/api/rooms/${state.room.code}/typing`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ active: true }),
+      }).catch(() => {});
+    } else if (typingSentRef.current) {
+      typingSentRef.current = false;
+      lastTypingPing.current = 0;
+      void fetch(`/api/rooms/${state.room.code}/typing`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ active: false }),
+      }).catch(() => {});
+    }
   }, [draft, state.room.code]);
 
   async function sendText(text: string) {
     const content = text.trim();
     if (!content) return;
+    typingSentRef.current = false;
+    lastTypingPing.current = 0;
     setDraft("");
     const res = await fetch(`/api/rooms/${state.room.code}/messages`, {
       method: "POST",
@@ -753,7 +791,10 @@ function ChatRoom({
       body: JSON.stringify({ kind: "text", content, replyTo }),
     });
     const data = await res.json();
-    if (res.ok) setStateOptimistic(data.message);
+    if (res.ok) {
+      setStateOptimistic(data.message);
+      void refresh();
+    }
     setReplyTo(null);
   }
 
@@ -764,7 +805,10 @@ function ChatRoom({
       body: JSON.stringify({ kind, content: "", meta: { url }, replyTo }),
     });
     const data = await res.json();
-    if (res.ok && data.message) setStateOptimistic(data.message);
+    if (res.ok && data.message) {
+      setStateOptimistic(data.message);
+      void refresh();
+    }
     setReplyTo(null);
   }
 
@@ -1423,7 +1467,10 @@ function ChatRoom({
             body: JSON.stringify({ kind: "voice", content: "", meta: { audio, secs }, replyTo }),
           });
           const data = await res.json().catch(() => ({}));
-          if (res.ok && data.message) setStateOptimistic(data.message);
+          if (res.ok && data.message) {
+            setStateOptimistic(data.message);
+            void refresh();
+          }
           setReplyTo(null);
         }}
         onGame={createGame}

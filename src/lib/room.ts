@@ -108,7 +108,7 @@ function sanitizeGameState(type: string, status: string, state: Record<string, u
 // ── presence + typing (database-backed — works on serverless too) ──
 
 export const ONLINE_WINDOW_MS = 12_000; // heartbeat older than this = away
-export const TYPING_WINDOW_MS = 3_500; // how long a typing ping stays lit
+export const TYPING_WINDOW_MS = 2_200; // how long a typing ping stays lit
 
 /** Mark this user as seen in the room. Called from every state poll. */
 export async function heartbeat(roomId: string, userId: string) {
@@ -125,6 +125,13 @@ export async function setTyping(roomId: string, userId: string) {
     where: { roomId_userId: { roomId, userId } },
     create: { roomId, userId, typingUntil: new Date(Date.now() + TYPING_WINDOW_MS) },
     update: { typingUntil: new Date(Date.now() + TYPING_WINDOW_MS) },
+  });
+}
+
+export async function clearTyping(roomId: string, userId: string) {
+  await db.roomPresence.updateMany({
+    where: { roomId, userId },
+    data: { typingUntil: null },
   });
 }
 
@@ -228,6 +235,10 @@ export async function buildRoomState(room: Room, user: User, role: "creator" | "
       typing: otherId
         ? presences.some((p) => p.userId === otherId && !!p.typingUntil && p.typingUntil.getTime() > now.getTime())
         : false,
+      typingUntil:
+        otherId
+          ? (presences.find((p) => p.userId === otherId && !!p.typingUntil && p.typingUntil.getTime() > now.getTime())?.typingUntil?.toISOString() ?? null)
+          : null,
     },
     presence: presences.map((p) => p.userId),
     cards: cards.map((c) => ({

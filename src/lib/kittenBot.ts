@@ -1,5 +1,5 @@
 import { db } from "./db";
-import { systemMessage, broadcastState, completeRoom, setTyping } from "./room";
+import { systemMessage, broadcastState, completeRoom, setTyping, clearTyping } from "./room";
 import { GameEngine } from "./gameEngine";
 import { BOT_USERNAME, botUserId } from "./botUser";
 import {
@@ -210,6 +210,7 @@ async function botSay(roomId: string, bot: User, content: string) {
   await db.message.create({
     data: { roomId, senderId: bot.id, kind: "text", content },
   });
+  await clearTyping(roomId, bot.id);
   await db.room.update({ where: { id: roomId }, data: { lastActivityAt: new Date() } });
 }
 

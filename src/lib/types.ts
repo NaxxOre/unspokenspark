@@ -43,7 +43,7 @@ export type RoomState = {
     lastActivityAt: string;
   };
   me: { id: string; role: "creator" | "invitee"; anonName: string; handle: string; displayName: string };
-  peer: { id: string | null; anonName: string; role: string; present: boolean; handle: string; typing: boolean };
+  peer: { id: string | null; anonName: string; role: string; present: boolean; handle: string; typing: boolean; typingUntil: string | null };
   presence: string[];
   cards: {
     id: string;
