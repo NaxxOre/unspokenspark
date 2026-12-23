@@ -1,0 +1,165 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id               String        @id @default(cuid())
+  telegramUsername String        @unique // real @username when the account has one, else tg<id> — display-only
+  telegramUserId   String?       @unique // the true Telegram identity, set when the bot links the account
+  telegramChatId   String?       @unique
+  telegramVerified Boolean       @default(false) // true once the account confirmed itself in the bot chat
+  displayName      String
+  createdAt        DateTime      @default(now())
+  sessions         AuthSession[]
+  createdRooms     Room[]        @relation("creator")
+  joinedRooms      Room[]        @relation("invitee")
+}
+
+// Tiny key/value store for runtime configuration that must survive restarts
+// (currently: the Telegram bot token, saved once via the in-app setup panel).
+model Setting {
+  key   String @id
+  value String
+}
+
+// One pending browser↔Telegram device link. The browser creates the row,
+// deep-links the user into the bot, and polls until the bot confirms.
+model LinkRequest {
+  id          String   @id @default(cuid())
+  code        String   @unique
+  claimed     Boolean  @default(false)
+  userId      String?
+  tgUserId    String?
+  tgChatId    String?
+  tgUsername  String?
+  displayName String?
+  createdAt   DateTime @default(now())
+  expiresAt   DateTime
+}
+
+model AuthSession {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+}
+
+model Room {
+  id             String       @id @default(cuid())
+  code           String       @unique
+  creatorId      String
+  creator        User         @relation("creator", fields: [creatorId], references: [id])
+  inviteeHandle  String       @default("") // legacy: was the pinned @handle, now unused
+  inviteeName    String       @default("") // display name the creator typed for them
+  inviteeId      String?
+  invitee        User?        @relation("invitee", fields: [inviteeId], references: [id])
+  status         String       @default("waiting")
+  theme          String       @default("sunset")
+  demo           Boolean      @default(false)
+  sparkLevel     Int          @default(0)
+  gamesDone      Int          @default(0)
+  revealShown    Boolean      @default(false)
+  rescueAt       DateTime?
+  nudgeAt        DateTime?
+  createdAt      DateTime     @default(now())
+  lastActivityAt DateTime     @default(now())
+  cards          DeckCard[]
+  answers        CardAnswer[]
+  messages       Message[]
+  games          Game[]
+  memories       MemoryItem[]
+  presences      RoomPresence[]
+}
+
+// Heartbeats + typing state, stored in the database so realtime works on
+// serverless hosts (Vercel) where two requests may hit different instances.
+// "online" = lastSeenAt within ~12s; "typing" = typingUntil in the future.
+model RoomPresence {
+  id          String    @id @default(cuid())
+  roomId      String
+  room        Room      @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  userId      String
+  lastSeenAt  DateTime  @default(now())
+  typingUntil DateTime?
+
+  @@unique([roomId, userId])
+}
+
+// One-time claim tokens the Telegram bot sends ("open your room" buttons).
+// Database-backed so a webhook request on instance A can mint a token that
+// instance B later redeems — required on serverless hosts.
+model ClaimToken {
+  token       String   @id
+  roomCode    String
+  tgUserId    String?
+  username    String
+  displayName String
+  createdAt   DateTime @default(now())
+  expiresAt   DateTime
+}
+
+model DeckCard {
+  id      String @id @default(cuid())
+  roomId  String
+  room    Room   @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  index   Int
+  kind    String
+  prompt  String
+  options String
+  custom  Boolean @default(false)
+
+  answers CardAnswer[]
+}
+
+model CardAnswer {
+  id        String   @id @default(cuid())
+  roomId    String
+  room      Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  cardId    String
+  card      DeckCard @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  userId    String
+  value     String
+  createdAt DateTime @default(now())
+
+  @@unique([cardId, userId])
+}
+
+model Message {
+  id        String   @id @default(cuid())
+  roomId    String
+  room      Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  senderId  String?
+  kind      String
+  content   String
+  meta      String?
+  createdAt DateTime @default(now())
+}
+
+model Game {
+  id        String   @id @default(cuid())
+  roomId    String
+  room      Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  type      String
+  status    String   @default("open")
+  state     String   @default("{}")
+  scores    String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model MemoryItem {
+  id        String   @id @default(cuid())
+  roomId    String
+  room      Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  kind      String
+  icon      String?
+  title     String
+  body      String
+  createdAt DateTime @default(now())
+}

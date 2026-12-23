@@ -1,0 +1,672 @@
+@import "tailwindcss";
+
+/* ═══════════════════════════════════════════════════════════════
+   UNSPOKENSPARK — "STICKER ARCADE" DESIGN SYSTEM
+   Playful sticker-book brutalism: cream canvas, hot pink / orange /
+   lime / yellow blocks, chunky ink borders, hard offset shadows,
+   rounded display type. Zero soft gradients, zero AI-slop haze.
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ── Default theme: warm sunset ──────────────────────────────── */
+:root {
+  --bg: #FFEFDC;
+  --bg2: #FFE0BF;
+  --surface: #FFFDF7;
+  --surface2: #FFF3DD;
+  --ink: #201409;
+  --muted: #8A6B4F;
+  --accent: #FF5C8A;
+  --accent2: #FF8A3D;
+  --pop: #B7EC4E;
+  --sun: #FFD84D;
+  --sky: #7AC3FF;
+  --on-accent: #FFFFFF;
+  --border-c: #201409;
+  --shadow-c: #201409;
+  --dot: rgba(32, 20, 9, 0.055);
+  --bubble-me: #FF5C8A;
+  --bubble-me-ink: #FFFFFF;
+  --bubble-other: #FFFDF7;
+  --bubble-other-ink: #201409;
+  --glow: rgba(255, 92, 138, 0.16);
+  --particle: rgba(255, 138, 61, 0.5);
+  --line: rgba(32, 20, 9, 0.14);
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  font-family: var(--font-nunito), "Nunito", ui-rounded, system-ui, sans-serif;
+  background-color: var(--bg);
+  background-image: radial-gradient(circle, var(--dot) 1.3px, transparent 1.4px);
+  background-size: 26px 26px;
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* themed scene wrapper (room page) — carries the room's own palette */
+.sp-scene {
+  background-color: var(--bg);
+  background-image: radial-gradient(circle, var(--dot) 1.3px, transparent 1.4px);
+  background-size: 26px 26px;
+}
+
+.font-display {
+  font-family: var(--font-fredoka), "Fredoka", var(--font-nunito), sans-serif;
+  letter-spacing: -0.01em;
+}
+
+.font-hand {
+  font-family: var(--font-gochi), "Gochi Hand", cursive;
+}
+
+/* ── Cards ───────────────────────────────────────────────────── */
+
+.sp-card {
+  background: var(--surface);
+  border: 3px solid var(--border-c);
+  border-radius: 1.5rem;
+  box-shadow: 6px 7px 0 var(--shadow-c);
+}
+
+.sp-soft {
+  background: var(--surface2);
+  border: 2.5px solid var(--border-c);
+  border-radius: 1.15rem;
+  box-shadow: 4px 4px 0 var(--shadow-c);
+}
+
+.sp-flat {
+  background: var(--surface2);
+  border: 2.5px solid var(--border-c);
+  border-radius: 1.15rem;
+}
+
+/* ── Buttons: chunky press-me pills ──────────────────────────── */
+
+.sp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  font-family: var(--font-fredoka), sans-serif;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  padding: 0.62rem 1.4rem;
+  cursor: pointer;
+  user-select: none;
+  background: var(--surface);
+  color: var(--ink);
+  border: 2.5px solid var(--border-c);
+  box-shadow: 3px 3px 0 var(--shadow-c);
+  transition: transform 0.12s ease, box-shadow 0.12s ease, opacity 0.12s ease;
+}
+.sp-btn:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--shadow-c);
+}
+.sp-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 0 0 0 var(--shadow-c);
+}
+.sp-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: 2px 2px 0 var(--shadow-c);
+}
+
+.sp-btn-accent {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.sp-btn-pop {
+  background: var(--pop);
+  color: var(--ink);
+}
+.sp-btn-sun {
+  background: var(--sun);
+  color: var(--ink);
+}
+/* compact variants — plain unlayered CSS beats Tailwind padding utilities,
+   so the tight paddings live here instead of inline classes */
+.sp-btn-icon {
+  padding: 0.5rem 0.6rem;
+}
+.sp-btn-xs {
+  padding: 0.34rem 0.6rem;
+  font-size: 11px;
+  line-height: 1.2;
+}
+
+/* ── Chips: sticker tags ─────────────────────────────────────── */
+
+.sp-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border-radius: 999px;
+  padding: 0.48rem 1rem;
+  font-weight: 800;
+  font-size: 0.85rem;
+  background: var(--surface);
+  border: 2px solid var(--border-c);
+  box-shadow: 2px 2px 0 var(--shadow-c);
+  color: var(--ink);
+  cursor: pointer;
+  transition: all 0.12s ease;
+}
+.sp-chip:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0 var(--shadow-c);
+}
+.sp-chip:active {
+  transform: translate(1px, 1px);
+  box-shadow: 0 0 0 var(--shadow-c);
+}
+.sp-chip.sel {
+  background: var(--pop);
+  color: var(--ink);
+}
+
+/* ── Inputs ──────────────────────────────────────────────────── */
+
+.sp-input {
+  width: 100%;
+  border-radius: 1rem;
+  border: 2.5px solid var(--border-c);
+  background: var(--surface);
+  color: var(--ink);
+  padding: 0.75rem 1.05rem;
+  font-weight: 700;
+  outline: none;
+  transition: box-shadow 0.12s ease, transform 0.12s ease;
+}
+.sp-input::placeholder {
+  color: var(--muted);
+}
+.sp-input:focus {
+  box-shadow: 3px 3px 0 var(--accent);
+  transform: translate(-1px, -1px);
+}
+
+/* ── Chat bubbles ────────────────────────────────────────────── */
+
+.sp-bubble-me {
+  background: var(--bubble-me);
+  color: var(--bubble-me-ink);
+  border: 2.5px solid var(--border-c);
+  box-shadow: 3px 4px 0 var(--shadow-c);
+  border-radius: 1.25rem 1.25rem 0.3rem 1.25rem;
+}
+.sp-bubble-other {
+  background: var(--bubble-other);
+  color: var(--bubble-other-ink);
+  border: 2.5px solid var(--border-c);
+  box-shadow: 3px 4px 0 var(--shadow-c);
+  border-radius: 1.25rem 1.25rem 1.25rem 0.3rem;
+}
+
+/* ── Color tiles (feature/game icons) ────────────────────────── */
+
+.sp-tile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 2.5px solid var(--border-c);
+  border-radius: 1rem;
+  box-shadow: 3px 3px 0 var(--shadow-c);
+}
+.t-pink { background: #FF5C8A; color: #fff; }
+.t-orange { background: #FF8A3D; color: #201409; }
+.t-lime { background: #B7EC4E; color: #201409; }
+.t-sun { background: #FFD84D; color: #201409; }
+.t-sky { background: #7AC3FF; color: #201409; }
+
+/* ── Sticker badges (rotated tags) ───────────────────────────── */
+
+.sticker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  transform: rotate(-2deg);
+  background: var(--sun);
+  color: var(--ink);
+  border: 2.5px solid var(--border-c);
+  border-radius: 0.75rem;
+  box-shadow: 2.5px 3px 0 var(--shadow-c);
+  padding: 0.3rem 0.8rem;
+  font-family: var(--font-fredoka), sans-serif;
+  font-weight: 600;
+  font-size: 0.78rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.sticker.st-r { transform: rotate(2deg); }
+.sticker.st-pink { background: #FF5C8A; color: #fff; }
+.sticker.st-lime { background: var(--pop); }
+.sticker.st-sky { background: var(--sky); }
+
+.sp-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--bg);
+  font-family: var(--font-fredoka), sans-serif;
+  font-weight: 600;
+  font-size: 0.8rem;
+  flex-shrink: 0;
+}
+
+/* ── Spark meter: chunky striped bar ─────────────────────────── */
+
+.sp-meter-track {
+  height: 1.05rem;
+  border: 2.5px solid var(--border-c);
+  border-radius: 999px;
+  background: var(--surface);
+  overflow: hidden;
+}
+.sp-meter-fill {
+  height: 100%;
+  background-image: repeating-linear-gradient(
+    -55deg,
+    var(--accent) 0 10px,
+    var(--accent2) 10px 20px
+  );
+  border-right: 2.5px solid var(--border-c);
+  transition: width 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ── Marquee ticker ──────────────────────────────────────────── */
+
+.marquee {
+  overflow: hidden;
+  white-space: nowrap;
+}
+.marquee-track {
+  display: inline-flex;
+  animation: marquee 26s linear infinite;
+}
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+/* ── Particles (living room atmosphere) ──────────────────────── */
+
+@keyframes floaty {
+  0% {
+    transform: translateY(0) translateX(0) scale(1) rotate(0deg);
+    opacity: 0;
+  }
+  10% { opacity: 1; }
+  90% { opacity: 0.85; }
+  100% {
+    transform: translateY(-92vh) translateX(26px) scale(1.15) rotate(40deg);
+    opacity: 0;
+  }
+}
+.sp-particle {
+  position: absolute;
+  bottom: -30px;
+  border-radius: 3px;
+  background: var(--particle);
+  border: 1.5px solid var(--border-c);
+  animation: floaty linear infinite;
+}
+
+/* ── Animations ──────────────────────────────────────────────── */
+
+@keyframes popIn {
+  0% {
+    transform: translateY(10px) scale(0.95);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+.pop-in {
+  animation: popIn 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
+}
+
+@keyframes pulseRing {
+  0% { box-shadow: 0 0 0 0 var(--accent), 3px 3px 0 var(--shadow-c); }
+  70% { box-shadow: 0 0 0 22px transparent, 3px 3px 0 var(--shadow-c); }
+  100% { box-shadow: 0 0 0 0 transparent, 3px 3px 0 var(--shadow-c); }
+}
+.pulse-ring {
+  animation: pulseRing 1.3s ease-out infinite;
+}
+
+@keyframes burstUp {
+  0% {
+    transform: translate(0, 0) scale(0.6);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--bx), -120px) scale(1.4) rotate(var(--br));
+    opacity: 0;
+  }
+}
+.burst-emoji {
+  position: absolute;
+  animation: burstUp 0.9s ease-out forwards;
+  pointer-events: none;
+  font-size: 1.3rem;
+}
+
+@keyframes flipIn {
+  0% {
+    transform: rotateY(90deg) scale(0.9);
+    opacity: 0;
+  }
+  100% {
+    transform: rotateY(0) scale(1);
+    opacity: 1;
+  }
+}
+.flip-in {
+  animation: flipIn 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+
+/* deck auto-advance: the flip view moves on by itself */
+@keyframes autoAdvance {
+  from { width: 0%; }
+  to { width: 100%; }
+}
+
+@keyframes floatCard {
+  0%, 100% {
+    transform: translateY(0) rotate(var(--rot, -2deg));
+  }
+  50% {
+    transform: translateY(-9px) rotate(var(--rot, -2deg));
+  }
+}
+.float-card {
+  animation: floatCard 5.5s ease-in-out infinite;
+}
+
+@keyframes breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.07); }
+}
+.breathe {
+  animation: breathe 2.2s ease-in-out infinite;
+}
+
+@keyframes wiggle {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(3deg); }
+}
+.wiggle:hover {
+  animation: wiggle 0.5s ease-in-out infinite;
+}
+
+@keyframes spinSlow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.spin-slow {
+  animation: spinSlow 14s linear infinite;
+}
+
+/* ── Mobile tap responsiveness ───────────────────────────────── */
+/* kills the legacy 300ms tap delay + the grey tap flash on iOS/Android —
+   every button in the spark bar / composer now reacts on touch-down */
+button,
+a,
+.sp-btn,
+.sp-chip,
+.sp-menu-item,
+.sp-tile,
+.sp-react-btn {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+@media (hover: none) {
+  .sp-btn:hover,
+  .sp-chip:hover {
+    /* touch devices: don't keep the hover lift stuck after a tap */
+    transform: none;
+    box-shadow: 3px 3px 0 var(--shadow-c);
+  }
+  .sp-btn:active,
+  .sp-chip:active {
+    transform: translate(2px, 2px) scale(0.97);
+    box-shadow: 0 0 0 var(--shadow-c);
+    transition-duration: 0.05s;
+  }
+}
+
+/* ── Typing hearts — "they're writing something" ─────────────── */
+
+@keyframes heartBub {
+  0%, 100% { transform: translateY(0) scale(0.8) rotate(-4deg); opacity: 0.45; }
+  30% { transform: translateY(-6px) scale(1.18) rotate(5deg); opacity: 1; }
+  55% { transform: translateY(-2px) scale(0.98) rotate(0deg); opacity: 0.85; }
+}
+.typing-heart {
+  display: inline-block;
+  font-size: 1rem;
+  line-height: 1;
+  animation: heartBub 1.15s ease-in-out infinite;
+  filter: drop-shadow(1px 1px 0 rgba(30, 21, 16, 0.35));
+}
+.typing-heart:nth-child(2) { animation-delay: 0.15s; }
+.typing-heart:nth-child(3) { animation-delay: 0.3s; }
+
+/* tiny equalizer bars — shows inside the mini player while the song runs */
+@keyframes eqBar {
+  0%, 100% { transform: scaleY(0.35); }
+  50% { transform: scaleY(1); }
+}
+.eq-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 14px;
+}
+.eq-bars i {
+  width: 3px;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--accent);
+  transform-origin: bottom;
+  animation: eqBar 0.7s ease-in-out infinite;
+}
+.eq-bars i:nth-child(2) { animation-delay: 0.18s; background: var(--pop); }
+.eq-bars i:nth-child(3) { animation-delay: 0.36s; background: var(--sun); }
+
+/* ── Helpers ─────────────────────────────────────────────────── */
+
+.sp-muted {
+  color: var(--muted);
+}
+.sp-line {
+  border-color: var(--line);
+}
+.hl-sun {
+  background: var(--sun);
+  color: var(--ink);
+  padding: 0 0.28rem;
+  border-radius: 0.5rem;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  display: inline-block;
+  transform: rotate(-1.2deg);
+  border: 2.5px solid var(--border-c);
+  box-shadow: 3px 3px 0 var(--shadow-c);
+}
+.hl-lime {
+  background: var(--pop);
+  color: var(--ink);
+  padding: 0 0.28rem;
+  border-radius: 0.5rem;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  display: inline-block;
+  transform: rotate(1.2deg);
+  border: 2.5px solid var(--border-c);
+  box-shadow: 3px 3px 0 var(--shadow-c);
+}
+
+/* thin scrollbar for the chat stream */
+.sp-scroll::-webkit-scrollbar {
+  width: 8px;
+}
+.sp-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.sp-scroll::-webkit-scrollbar-thumb {
+  background: var(--border-c);
+  border-radius: 999px;
+  border: 2px solid var(--bg);
+}
+
+/* dashed "write your own" chip on deck cards */
+.sp-chip-add {
+  border-style: dashed !important;
+  opacity: 0.85;
+  box-shadow: none !important;
+  transform: none !important;
+}
+.sp-chip-add:hover {
+  opacity: 1;
+}
+
+/* ── Telegram-style message actions ─────────────────────────── */
+
+/* anchored context menu (reactions / reply / delete) */
+.sp-menu {
+  position: fixed;
+  z-index: 60;
+  background: var(--surface);
+  border: 3px solid var(--border-c);
+  border-radius: 1.3rem;
+  box-shadow: 6px 7px 0 var(--shadow-c);
+  padding: 0.45rem;
+  min-width: 264px;
+  max-width: min(320px, calc(100vw - 20px));
+}
+.sp-menu-row {
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+  justify-content: space-between;
+  padding: 0.2rem 0.1rem 0.4rem;
+  border-bottom: 2px dashed var(--line);
+  margin-bottom: 0.35rem;
+}
+.sp-react-btn {
+  font-size: 1.45rem;
+  line-height: 1;
+  padding: 0.22rem 0.28rem;
+  border-radius: 0.7rem;
+  transition: transform 0.13s cubic-bezier(0.2, 0.9, 0.3, 1.4);
+}
+.sp-react-btn:hover {
+  transform: scale(1.28) rotate(-4deg);
+  background: var(--surface2);
+}
+.sp-react-btn:active {
+  transform: scale(1.5);
+}
+.sp-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  text-align: left;
+  padding: 0.5rem 0.7rem;
+  border-radius: 0.85rem;
+  font-weight: 800;
+  font-size: 0.92rem;
+  color: var(--ink);
+  cursor: pointer;
+}
+.sp-menu-item:hover {
+  background: var(--surface2);
+}
+.sp-menu-item.danger {
+  color: #E5484D;
+}
+
+/* reaction chips under a bubble */
+.sp-react-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  border-radius: 999px;
+  padding: 0.14rem 0.6rem;
+  font-size: 0.74rem;
+  font-weight: 900;
+  background: var(--surface);
+  border: 2px solid var(--border-c);
+  box-shadow: 2px 2px 0 var(--shadow-c);
+  cursor: pointer;
+}
+.sp-react-chip.mine {
+  background: var(--pop);
+}
+
+/* bubble flash when jumping to a replied-to message */
+@keyframes flashBubble {
+  0% { transform: scale(1); filter: brightness(1); }
+  30% { transform: scale(1.045); filter: brightness(1.14); }
+  100% { transform: scale(1); filter: brightness(1); }
+}
+.sp-flash {
+  animation: flashBubble 1s ease both;
+}
+
+/* quote block inside a bubble (reply preview) */
+.sp-quote {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 0.8rem;
+  padding: 0.4rem 0.6rem;
+  margin-bottom: 0.45rem;
+  background: rgba(32, 20, 9, 0.1);
+  border-left: 3.5px solid var(--accent);
+  cursor: pointer;
+  text-align: left;
+  max-width: 100%;
+}
+
+/* long-press on mobile must not fight text selection / iOS callout */
+@media (hover: none) {
+  .sp-longpress {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+}
+
+/* keep iOS Safari from zooming when focusing the composer */
+@media (max-width: 640px) {
+  .sp-input {
+    font-size: 16px;
+  }
+  .sp-chip {
+    font-size: 0.8rem;
+  }
+}
+
+/* safe-area bottom pad (notches / home bars) */
+.sp-safe-b {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}

@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+# ZCode Sites start.sh for unspokenspark (Next.js standalone + SQLite).
+# Runs in the foreground on 0.0.0.0:3000.
+set -uo pipefail
+cd "$(dirname "${BASH_SOURCE[0]}")"
+
+export NODE_ENV=production
+export PORT="${PORT:-3000}"
+export HOST=0.0.0.0 HOSTNAME=0.0.0.0
+export NODE_OPTIONS="${NODE_OPTIONS:---max-old-space-size=768}"
+
+# ── pick the first writable data dir ─────────────────────────
+# The runtime may or may not export DATA_DIR, and /app can be read-only.
+# An existing spark.db from an earlier deployment must be writable too —
+# SQLite needs write access even for reads, so skip dirs that fail.
+pick_data_dir() {
+  local d
+  for d in "${DATA_DIR:-}" "/data" "/tmp/spark-data" "$PWD/data"; do
+    [ -n "$d" ] || continue
+    if mkdir -p "$d" 2>/dev/null && [ -w "$d" ]; then
+      if [ -f "$d/spark.db" ] && [ ! -w "$d/spark.db" ]; then
+        echo "[spark] WARN: $d/spark.db not writable — trying another dir"
+        continue
+      fi
+      printf '%s' "$d"
+      return 0
+    fi
+  done
+  return 1
+}
+
+DATA_DIR="$(pick_data_dir || true)"
+if [ -n "${DATA_DIR:-}" ]; then
+  echo "[spark] data dir: $DATA_DIR"
+else
+  # Last resort: writable temp file. Boot must succeed regardless.
+  DATA_DIR="$(mktemp -d 2>/dev/null || echo /tmp)"
+  echo "[spark] WARN: no persistent writable dir, using $DATA_DIR"
+fi
+export DATA_DIR
+
+# ── SQLite under the data dir; seed schema on first boot ─────
+export DATABASE_URL="file:$DATA_DIR/spark.db"
+if [ ! -f "$DATA_DIR/spark.db" ]; then
+  cp seed/spark.db "$DATA_DIR/spark.db" 2>/dev/null \
+    || echo "[spark] WARN: could not seed spark.db (Prisma will create it)"
+fi
+
+# ── Telegram bot (optional) ─────────────────────────────────
+# If the host exports TELEGRAM_BOT_TOKEN, the long-polling worker boots with
+# the app (instrumentation.ts) and @unspokenspark_bot answers /start, binds
+# accounts via deep links and delivers nudges. Without a token the site
+# still works fully in-app (one-tap connect, decks, chat, games).
+# Boot never crashes: schema guards and the bot worker are fault-tolerant.
+
+exec node server.js
