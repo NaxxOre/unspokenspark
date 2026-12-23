@@ -793,7 +793,7 @@ function ChatRoom({
     const data = await res.json();
     if (res.ok) {
       setStateOptimistic(data.message);
-      void refresh();
+      void onRefresh();
     }
     setReplyTo(null);
   }
@@ -807,7 +807,7 @@ function ChatRoom({
     const data = await res.json();
     if (res.ok && data.message) {
       setStateOptimistic(data.message);
-      void refresh();
+      void onRefresh();
     }
     setReplyTo(null);
   }
@@ -1469,7 +1469,7 @@ function ChatRoom({
           const data = await res.json().catch(() => ({}));
           if (res.ok && data.message) {
             setStateOptimistic(data.message);
-            void refresh();
+            void onRefresh();
           }
           setReplyTo(null);
         }}
